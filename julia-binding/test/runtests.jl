@@ -326,3 +326,30 @@ end
     @test length(mh_nwau) == 1
     @test isapprox(mh_nwau[1], 1.2345; atol=1e-4)
 end
+
+@testset "c-abi Rust bootstrap and diagnostics" begin
+    # A non-contiguous view exercises the contiguous FFI copy. No Julia formula.
+    parent_values = [99.0, 2.5, 99.0, 2.5]
+    values = view(parent_values, 2:2:4)
+    stats = bootstrap_cohort_c_abi(values; iterations=32)
+    @test keys(stats) == (:mean, :std_err, :ci_lower_2_5, :median, :ci_upper_97_5)
+    @test stats == (mean=2.5, std_err=0.0, ci_lower_2_5=2.5,
+                    median=2.5, ci_upper_97_5=2.5)
+    @test parent_values == [99.0, 2.5, 99.0, 2.5]
+
+    mixed = bootstrap_cohort_c_abi([1, 2, 3]; iterations=128)
+    @test all(isfinite, mixed)
+    @test 1.0 <= mixed.mean <= 3.0
+    @test mixed.std_err >= 0
+    @test 1.0 <= mixed.ci_lower_2_5 <= mixed.median <= mixed.ci_upper_97_5 <= 3.0
+
+    @test_throws ArgumentError bootstrap_cohort_c_abi(Float64[])
+    @test_throws ArgumentError bootstrap_cohort_c_abi([NaN])
+    @test_throws ArgumentError bootstrap_cohort_c_abi([Inf])
+    @test_throws ArgumentError bootstrap_cohort_c_abi([1.0]; iterations=0)
+    @test_throws ArgumentError bootstrap_cohort_c_abi([1.0]; iterations=-1)
+    @test_throws ArgumentError verify_128bit_invariants_c_abi(0)
+    @test_throws ArgumentError verify_128bit_invariants_c_abi(-1)
+    @test verify_128bit_invariants_c_abi() == UInt64(0xED9A975B0552E7E0)
+    @test !isempty(get_acceleration_backend_c_abi())
+end

@@ -38,7 +38,10 @@ export CliFileAdapter,
     calculate_mh_c_abi,
     calculate_outpatients_c_abi,
     calculate_subacute_c_abi,
-    calculate_batch_c_abi
+    calculate_batch_c_abi,
+    bootstrap_cohort_c_abi,
+    verify_128bit_invariants_c_abi,
+    get_acceleration_backend_c_abi
 
 const DEFAULT_PYTHON = "python3"
 const DEFAULT_MODULE = "nwau_py.cli.main"
