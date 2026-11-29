@@ -116,23 +116,29 @@ function contract_worker(package, mode, receipt_path)
     end
 end
 
-function write_fixture(path)
-    write(path, raw"""#!/bin/sh
-set -eu
-test "$1" = "-m"
-case "$2" in synthetic.before|synthetic.after) ;; *) exit 24 ;; esac
-test "$3" = "$NWAU_EXPECTED_COMMAND"
-test "$5" = "--output"
-test "$7" = "--params"
-test -d "$8"
-test "$9" = "--year"
-test "${10}" = "2025"
-case "$4" in */failure.csv) echo "synthetic failure" >&2; exit 23 ;; esac
-cp "$4" "$6"
-echo "synthetic success"
-echo "synthetic diagnostic" >&2
-""")
-    chmod(path, 0o755)
+function prepare_fixtures(scratch)
+    python = get(ENV, "NWAU_TEST_PYTHON", something(Sys.which("python3"), Sys.which("python"), ""))
+    isempty(python) && error("Python interpreter required for synthetic CLI fixture")
+    module_root = joinpath(scratch, "python modules")
+    module_dir = joinpath(module_root, "synthetic")
+    mkpath(module_dir)
+    fixture = joinpath(@__DIR__, "..", "julia-binding", "test", "fixtures", "cli_boundary.py")
+    write(joinpath(module_dir, "__init__.py"), "")
+    for name in ("before", "after")
+        cp(fixture, joinpath(module_dir, name * ".py"))
+    end
+    ENV["PYTHONPATH"] = module_root
+    ENV["PYTHONNOUSERSITE"] = "1"
+    # Distinct actual interpreter paths, including spaces, without shell shims.
+    # --without-pip avoids network or package installation in either venv.
+    function create_interpreter(name)
+        dir = joinpath(scratch, name)
+        run(Cmd([python, "-m", "venv", "--without-pip", dir]))
+        exe = Sys.iswindows() ? joinpath(dir, "Scripts", "python.exe") : joinpath(dir, "bin", "python")
+        isfile(exe) || error("synthetic interpreter missing: $exe")
+        return exe
+    end
+    return create_interpreter("before precompile"), create_interpreter("after precompile")
 end
 
 function installed_evidence(mode, project, depot, expected_tree, script, after_fixture)
@@ -144,7 +150,8 @@ function installed_evidence(mode, project, depot, expected_tree, script, after_f
     @assert entry["version"] == (mode == "candidate" ? CANDIDATE_VERSION : "0.1.0")
     @assert entry["git-tree-sha1"] == expected_tree
     @assert !haskey(entry, "path") && !info.is_tracking_path
-    @assert startswith(realpath(info.source), realpath(joinpath(depot, "packages")) * "/")
+    relative_source = relpath(realpath(info.source), realpath(joinpath(depot, "packages")))
+    @assert !isabspath(relative_source) && relative_source != "." && first(splitpath(relative_source)) != ".."
     Pkg.precompile(; strict=true)
     ENV["NWAU_PYTHON"] = after_fixture
     ENV["NWAU_MODULE"] = "synthetic.after"
@@ -168,7 +175,6 @@ function main(args)
     mode, receipt_path = args[1], abspath(args[2])
     mode in ("registered", "nwaucore", "candidate") || error("unknown route: $mode")
     length(args) == (mode == "registered" ? 2 : 5) || error("wrong argument count for $mode")
-    Sys.iswindows() && error("synthetic process fixture currently qualifies Linux/macOS only")
     script = abspath(@__FILE__)
     source = mode == "registered" ? "General" : (isdir(args[3]) ? abspath(args[3]) : args[3])
     revision = mode == "registered" ? "0.1.0" : args[4]
@@ -198,17 +204,21 @@ function main(args)
             # Keep Julia's bundled stdlib caches, while excluding the user depot.
             append!(DEPOT_PATH, [normpath(Sys.BINDIR, "..", "local", "share", "julia"),
                                  normpath(Sys.BINDIR, "..", "share", "julia")])
-            ENV["JULIA_DEPOT_PATH"] = depot * ":"
-            ENV["JULIA_LOAD_PATH"] = "@:@stdlib"
-            before_fixture, after_fixture = joinpath(scratch, "before precompile.sh"), joinpath(scratch, "after precompile.sh")
-            write_fixture(before_fixture)
-            write_fixture(after_fixture)
+            separator = Sys.iswindows() ? ";" : ":"
+            ENV["JULIA_DEPOT_PATH"] = depot * separator
+            ENV["JULIA_LOAD_PATH"] = "@" * separator * "@stdlib"
+            before_fixture, after_fixture = prepare_fixtures(scratch)
             ENV["NWAU_PYTHON"], ENV["NWAU_MODULE"] = before_fixture, "synthetic.before"
             if mode == "candidate"
                 installed_library = joinpath(scratch, basename(library))
                 cp(library, installed_library)
                 ENV["LIBNWAU_C_ABI_PATH"] = installed_library
-                receipt["native_library_sha256"] = bytes2hex(sha256(read(installed_library)))
+                native_hash = bytes2hex(sha256(read(installed_library)))
+                expected_hash = get(ENV, "NWAU_NATIVE_SHA256", "")
+                occursin(r"^[0-9a-f]{64}$", expected_hash) || error("NWAU_NATIVE_SHA256 must be an exact binary SHA-256")
+                native_hash == expected_hash || error("native artifact digest mismatch")
+                receipt["native_library_sha256"] = native_hash
+                receipt["native_expected_sha256_verified"] = true
                 receipt["native_library_outside_checkout"] = true
                 receipt["native_build_revision"] = ENV["NWAU_NATIVE_SOURCE_REV"]
             end

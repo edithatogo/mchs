@@ -9,10 +9,10 @@ consumer's dependency, General metadata or repository lifecycle.
 
 The read-only workflow is
 [`julia-consumer-qualification.yml`](../../../.github/workflows/julia-consumer-qualification.yml).
-It checks Linux with Julia 1.11.9 and macOS with Julia 1.13.4. These are two
-representative configurations, not every platform/version combination. Julia
-1.10 is excluded by the current candidate manifest; Windows remains outside
-this POSIX subprocess fixture's acceptance.
+The updated candidate workflow checks Linux with Julia 1.11.9, macOS with Julia
+1.13.4 and Windows with Julia 1.13.4. These are representative configurations,
+not every platform/version combination. Julia 1.10 remains excluded by the
+candidate manifest. New-head results remain pending.
 
 Build the existing native crate from the exact candidate checkout:
 
@@ -26,6 +26,7 @@ Then run the existing script with a receipt location outside the checkout:
 export JULIA_DEPOT_PATH="/path/to/temporary/bootstrap:"
 export NWAU_NATIVE_SOURCE_REV="$(git rev-parse HEAD)"
 export LIBNWAU_C_ABI_PATH="$PWD/rust/target/release/libnwau_c_abi.so"
+export NWAU_NATIVE_SHA256="$(sha256sum "$LIBNWAU_C_ABI_PATH" | cut -d " " -f 1)"
 julia --startup-file=no scripts/qualify_julia_consumer.jl registered /path/to/registered.toml
 julia --startup-file=no scripts/qualify_julia_consumer.jl nwaucore /path/to/nwaucore.toml \
   https://github.com/edithatogo/NwauCore.jl.git \
