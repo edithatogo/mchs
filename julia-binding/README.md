@@ -111,7 +111,7 @@ CSV-only because that is the active shared CLI contract.
 
 This package is intentionally wrapper-only.
 
-- CLI/file formula logic and validation stay in Python
+- CLI/file formula logic stays in Python; input validation stays in Python
 - Direct C-ABI formula logic stays in the native core
 - Julia handles the selected adapter boundary and native data marshalling
 - Service requests remain opaque JSON transport envelopes in Julia
