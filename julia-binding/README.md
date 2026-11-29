@@ -10,13 +10,15 @@ registered `0.1.0` tree. See the
 [source and compatibility assessment](../conductor/tracks/julia_monorepo_consolidation_20261101/consolidation-20261129.md)
 before changing an installation, registry entry or release.
 
-The CLI/file adapter in `NationalWeightedActivityUnitWrapper` wraps the
-authoritative Python `nwau_py` CLI. It does not reimplement any funding
-formulas in Julia. Instead, it moves CSV files across a stable process boundary
-and lets the existing Python calculator perform the work.
+MCHS is the development home for the consolidated package. Calculation rules,
+precision, shared validation, batch algorithms and acceleration belong in
+`rust/crates/nwau-core`; `nwau-c-abi` exposes the shared native boundary.
+Julia provides marshalling, transport and consumer compatibility. Native source
+presence does not establish that a stream or installed package is qualified.
 
-This keeps the Julia surface conservative and low risk while preserving a
-single source of truth for calculator logic.
+The existing CLI/file adapter invokes the Python `nwau_py` CLI and preserves its
+current consumer contract while Rust stream promotion is qualified. The direct
+C-ABI adapter calls the Rust core. Neither route reimplements formulas in Julia.
 
 ## What this package provides
 
@@ -45,8 +47,9 @@ Optional arguments are forwarded when supplied:
 - `--year`
 - `--params`
 
-The Julia code only coordinates file paths and process execution. Validation,
-classification checks, and all formula logic remain in Python.
+For this CLI/file route, Julia coordinates file paths and process execution;
+the Python entry point retains its current validation and calculation behavior.
+The native adapter delegates calculation to the Rust core instead.
 
 The CLI/file adapter captures stdout, stderr, exit code, input path, output
 path, and the exact command vector in a `CalculationResult`. Non-zero exits
@@ -112,7 +115,7 @@ CSV-only because that is the active shared CLI contract.
 This package is intentionally wrapper-only.
 
 - CLI/file formula logic stays in Python; input validation stays in Python
-- Direct C-ABI formula logic stays in the native core
+- Direct C-ABI formula logic stays in `rust/crates/nwau-core`
 - Julia handles the selected adapter boundary and native data marshalling
 - Service requests remain opaque JSON transport envelopes in Julia
 

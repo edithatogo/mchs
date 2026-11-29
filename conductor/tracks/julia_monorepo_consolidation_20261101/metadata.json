@@ -11,11 +11,12 @@
   ],
   "created_at": "2026-11-01T12:55:00Z",
   "updated_at": "2026-11-29T00:00:00Z",
-  "description": "Qualify monorepo Julia development against the existing registered package, reduce duplicate NwauCore maintenance, and preserve a deterministic registry-facing release projection.",
+  "description": "Consolidate Julia development around the MCHS Rust core, qualify existing consumers and native delivery, and prefer General repository/subdirectory support while preserving old package identities until migration acceptance.",
   "completion_evidence_required": [
     "Installed-consumer API and version migration verified against registered 0.1.0",
     "Julia Pkg.test and native library provenance on supported platforms",
-    "Deterministic package projection with existing licence, registry and release ownership",
+    "Qualified General repository/subdirectory delivery, or justified projection, with licence, history and release ownership",
+    "Advanced calculation priorities owned by the shared Rust core with qualified thin adapters",
     "Existing CLI/file compatibility or explicit versioned migration retained",
     "Prior dependency pin restored in a disposable consumer rollback"
   ]
