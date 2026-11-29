@@ -14,6 +14,7 @@
   preserve its UUID, history and any verified direct-Git consumers.
 - [ ] Inventory actual installed consumers, lockfiles, supported platforms and
   callers of return values/keyword arguments; absence of access is an unknown.
+  Indexed GitHub search found no downstream dependency pin; see [bounded inventory](versioned-migration.md).
 - [ ] Independent review and receiving checks for this documentation increment.
 
 ## Phase 2: Qualify package and native contracts
@@ -23,9 +24,13 @@
 - [~] Implemented the [installed-consumer qualification](native-acceptance.md)
   script and read-only CI workflow, including errors, paths with spaces,
   environment configuration, file output and exact temporary-environment
-  restoration. Hosted execution and receipt review remain pending.
-- [ ] Decide and test a compatibility adapter or explicit versioned breaking
-  change. Do not overwrite registered `0.1.0` semantics.
+  restoration. Both representative configurations passed on #426 at
+  `1b085a93528a1d8e4e0d6708ee95664e3d9436b8`; exact artifacts inspected.
+  Rerun at the versioned candidate head and receiving base before acceptance.
+- [~] Select an explicit versioned breaking change: unreleased 0.2.0, existing
+  UUID, documented 0.1.0 migration, strict runtime ENV regression tests.
+  [Decision and evidence](versioned-migration.md). New-head execution and
+  real-consumer disposition remain open. Do not overwrite registered 0.1.0.
 - [ ] Build the exact native library and run Julia `Pkg.test()` on Linux and
   macOS, with supported Julia versions and native-library provenance recorded.
 - [ ] Retain Python/Rust numerical fixtures, pointer lifetime and ABI checks;

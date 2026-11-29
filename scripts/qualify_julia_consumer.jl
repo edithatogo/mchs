@@ -20,6 +20,7 @@ using UUIDs
 const REGISTERED_NAME = "NationalWeightedActivityUnitWrapper"
 const REGISTERED_UUID = UUID("58dad789-f56a-4ab3-a66f-c15139bf9cbe")
 const REGISTERED_TREE = "bb22d4bd44689549064bd441092fd540b5d852cf"
+const CANDIDATE_VERSION = "0.2.0"
 const OLD_UUID = UUID("69dd8659-98b3-47a3-b428-c6dad20e2275")
 
 function save_receipt(path, data)
@@ -140,7 +141,7 @@ function installed_evidence(mode, project, depot, expected_tree, script, after_f
     entry = only(TOML.parsefile(joinpath(project, "Manifest.toml"))["deps"][name])
     info = Pkg.dependencies()[uuid]
     @assert entry["uuid"] == string(uuid)
-    @assert entry["version"] == "0.1.0"
+    @assert entry["version"] == (mode == "candidate" ? CANDIDATE_VERSION : "0.1.0")
     @assert entry["git-tree-sha1"] == expected_tree
     @assert !haskey(entry, "path") && !info.is_tracking_path
     @assert startswith(realpath(info.source), realpath(joinpath(depot, "packages")) * "/")
