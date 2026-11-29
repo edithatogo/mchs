@@ -8,3 +8,4 @@
 
 - [Versioned migration](./versioned-migration.md)
 - [Native delivery qualification](./native-delivery-qualification.md)
+- [Synthetic independent-runner transfer rehearsal](./synthetic-transfer-rehearsal.md)
