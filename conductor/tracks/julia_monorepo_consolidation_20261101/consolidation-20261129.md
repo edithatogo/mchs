@@ -35,10 +35,14 @@ Rust/Python checks do not establish that Julia `Pkg.test()` ran on this revision
 
 | Option | Benefit | Cost / gate | Decision |
 | --- | --- | --- | --- |
-| Full merge plus immediate standalone archival | Fewer repository settings | Breaks the current registry route; API/version mismatch | Reject for this increment |
+| Full merge plus immediate standalone archival | Fewer repository settings | Freezes registry-facing release work; API/version mismatch unresolved | Reject for this increment |
 | Monorepo development plus generated registry-facing projection | One implementation; existing installation route retained | Deterministic projection, package/CI ownership, installed compatibility | Preferred after qualification |
 | Keep independent development in all three | Minimal immediate migration effort | Repeated fixes, tests and drift | Retain only temporarily for known consumers |
 | Retire only duplicated NwauCore feature maintenance | Small reversible documentation change | Identify direct-Git consumers; preserve old identity and refs | First step |
+
+GitHub [archival](https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories)
+makes tags and releases read-only; it does not itself delete the existing source.
+The gate is continued release ownership and a qualified registry handoff.
 
 All three repositories are public. Preserve each existing licence and notices;
 a shared owner is not a relicensing decision. Source movement must retain origin
