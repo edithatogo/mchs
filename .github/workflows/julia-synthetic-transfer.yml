@@ -46,9 +46,10 @@ jobs:
           printf 'archive_sha256=%s\n' "$digest" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: synthetic-transfer-${{ github.run_attempt }}
+          name: synthetic-transfer-fixture
           path: ${{ runner.temp }}/synthetic-transfer.zip
           if-no-files-found: error
+          overwrite: true
           retention-days: 1
 
   consumer:
@@ -65,7 +66,7 @@ jobs:
           python-version: '3.15.1'
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: synthetic-transfer-${{ github.run_attempt }}
+          name: synthetic-transfer-fixture
           path: ${{ runner.temp }}/synthetic-consumer
       - name: Independently verify transport and provenance
         shell: bash
