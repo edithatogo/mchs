@@ -57,8 +57,20 @@ tracks. `archive-govt-nz` and its donor lanes are excluded.
 ## Validation record
 
 This is a documentation candidate. Source files and package manifests were read
-at the revisions above. JSON and changed-text structure can be checked through
-the connector, but the local execution environment became unavailable before
-Ruff, pytest or Julia package validation for this candidate. Those checks are
-not reported as passed; preserve required hosted checks and independent review.
-No native source, package manifest or workflow is modified here.
+at the revisions above. After the execution environment returned, a clean
+isolated checkout of candidate `46d3fd4e7fc82eb1283de96fe371b8050bb25aff`
+was prepared with locked dev/test dependencies on Python 3.15.1.
+
+- Ruff 0.17.3 `ruff check .`: passed.
+- `python -m pytest -q tests/test_maintenance_configuration.py`: 3 passed.
+- Metadata JSON, seven local Markdown links and `git diff --check`: passed.
+- `CI=true .venv/bin/python -m pytest --maxfail=1 -q`: collection blocked in
+  `tests/test_hardware_acceleration.py` because the native `nwau_py._rust`
+  extension is not built in this environment. No full-suite pass is claimed.
+- Julia `Pkg.test()`, native-library execution and installed-package/API
+  comparisons remain unexecuted and are explicit migration gates.
+
+The final documentation evidence update receives the same affected static and
+maintenance checks. No native source, package manifest, dependency lock or
+workflow changes are included. Current hosted checks and native prerequisites
+remain required before integration or any package migration.
