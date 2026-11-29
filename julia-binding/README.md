@@ -1,6 +1,16 @@
 # NationalWeightedActivityUnitWrapper
 
-`NationalWeightedActivityUnitWrapper` is a minimal Julia wrapper around the
+## Package migration status
+
+This directory is the MCHS development candidate. The General registry still
+points to the [standalone package](https://github.com/edithatogo/NationalWeightedActivityUnitWrapper.jl).
+Both manifests currently declare version `0.1.0`, but their APIs differ. Treat
+this checkout as an unreleased migration candidate, not a replacement for the
+registered `0.1.0` tree. See the
+[source and compatibility assessment](../conductor/tracks/julia_monorepo_consolidation_20261101/consolidation-20261129.md)
+before changing an installation, registry entry or release.
+
+The CLI/file adapter in `NationalWeightedActivityUnitWrapper` wraps the
 authoritative Python `nwau_py` CLI. It does not reimplement any funding
 formulas in Julia. Instead, it moves CSV files across a stable process boundary
 and lets the existing Python calculator perform the work.
@@ -19,6 +29,8 @@ single source of truth for calculator logic.
   Python CLI
 - `execute_service_request(...)` to POST a JSON request file and write the raw
   JSON response without interpreting calculator payloads
+- Experimental direct C-ABI functions and batch helpers in `src/c_abi.jl`;
+  these require a separately built `libnwau_c_abi` and native qualification
 
 ## Contract
 
@@ -44,7 +56,7 @@ failure diagnostics directly.
 
 ## Requirements
 
-- Julia 1.10 or newer
+- Julia 1.11 or newer, as declared in `Project.toml`
 - Python 3 with the `nwau_py` package available on the selected interpreter
 - The archived calculator data under `archive/sas/<YEAR>/`
 
@@ -99,9 +111,9 @@ CSV-only because that is the active shared CLI contract.
 
 This package is intentionally wrapper-only.
 
-- Formula logic stays in Python
-- Input validation stays in Python
-- Julia only handles file handoff and process invocation
+- CLI/file formula logic and validation stay in Python
+- Direct C-ABI formula logic stays in the native core
+- Julia handles the selected adapter boundary and native data marshalling
 - Service requests remain opaque JSON transport envelopes in Julia
 
 ## Rename note
