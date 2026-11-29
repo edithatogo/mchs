@@ -75,9 +75,10 @@ prove an operator can perform the corresponding GUI action from the CLI.
 
 ## Boundaries and completion
 
-This increment changes documentation and qualification planning only. No registry
-URL, version, UUID, package implementation, accepted dependency, release workflow
-or repository visibility changes. Archival is a later lifecycle decision after
+The first increment reconciles documentation; its follow-up adds a synthetic
+installed-consumer script and read-only qualification workflow. No registry URL,
+version, UUID, package implementation, accepted dependency, release workflow or
+repository visibility changes. Archival is a later lifecycle decision after
 consumer and release evidence, not an implementation shortcut. The standalone
 repository remains usable while it is the General registry source.
 

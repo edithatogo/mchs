@@ -20,8 +20,10 @@
 
 - [~] Direct C-ABI loader, calculation and batch source exists in `src/c_abi.jl`;
   verify rather than reimplement it. Source presence is not native acceptance.
-- [ ] Add differential installed-package cases for the assessment's API matrix,
-  including errors, paths with spaces, environment configuration and file output.
+- [~] Implemented the [installed-consumer qualification](native-acceptance.md)
+  script and read-only CI workflow, including errors, paths with spaces,
+  environment configuration, file output and exact temporary-environment
+  restoration. Hosted execution and receipt review remain pending.
 - [ ] Decide and test a compatibility adapter or explicit versioned breaking
   change. Do not overwrite registered `0.1.0` semantics.
 - [ ] Build the exact native library and run Julia `Pkg.test()` on Linux and
