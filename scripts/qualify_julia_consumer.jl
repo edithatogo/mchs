@@ -86,10 +86,23 @@ function contract_worker(package, mode, receipt_path)
             @test !isfile(failed_output)
         end
 
-        # Existing wrappers capture ENV in precompiled constants. Report whether
-        # a later process's overrides actually apply; do not conceal that gap.
+        # Legacy routes retain their observed behavior. The candidate must honor
+        # the fresh process environment after separate strict precompilation.
         argv = package._build_argv("acute"; input_csv=input, output_csv=joinpath(fixtures, "environment.csv"))
         environment_refresh = argv[1] == fixture && argv[3] == module_name
+        if candidate
+            @testset "candidate runtime defaults after precompilation" begin
+                @test environment_refresh
+                output = joinpath(fixtures, "runtime default output.csv")
+                result = withenv("NWAU_EXPECTED_COMMAND" => "acute") do
+                    package.calculate("acute"; input_csv=input, output_csv=output,
+                                      year=2025, params_dir=params)
+                end
+                @test result.success
+                @test result.command[1] == fixture && result.command[3] == module_name
+                @test read(output, String) == read(input, String)
+            end
+        end
         save_receipt(receipt_path, Dict(
             "synthetic_cli_checks" => "passed",
             "environment_override_after_precompile" => environment_refresh,
