@@ -11,8 +11,10 @@ The installed package test also uses that fixture. Environment search path
 separators and installed path containment are platform-aware.
 
 Each runner builds the locked shared library, computes its SHA-256, stages a
-separate copy outside the checkout and records the native-staging manifest.
-The installed qualification script must compare the copied binary against the
+separate copy outside the checkout, creates a temporary ZIP containing the binary
+and provenance manifest, and verifies the extracted binary and provenance before
+passing it to Julia. Archive and native SHA-256 are recorded. The installed
+qualification script must compare the copied binary against the
 expected SHA-256 before native tests, then retain the existing identity,
 precompile and exact-rollback receipts. The build and both consumers must fail
 the job on a nonzero exit. Only evidence is uploaded, not a public binary.

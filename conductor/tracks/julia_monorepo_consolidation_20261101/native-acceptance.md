@@ -36,7 +36,9 @@ julia --startup-file=no scripts/qualify_julia_consumer.jl candidate /path/to/can
   "$PWD" "$NWAU_NATIVE_SOURCE_REV" "$(git rev-parse HEAD:julia-binding)"
 ```
 
-Use `libnwau_c_abi.dylib` on macOS. Preserve the trailing colon in
+Use `libnwau_c_abi.dylib` on macOS, and compute SHA-256 with `shasum -a 256`
+if `sha256sum` is unavailable. The hosted workflow uses platform-aware PowerShell.
+Preserve the trailing colon in
 `JULIA_DEPOT_PATH`: it retains Julia's bundled standard-library caches while the
 script excludes the user's package depot. No `Pkg.develop` path installation is
 used. The script creates disposable projects/depots, changes away from the

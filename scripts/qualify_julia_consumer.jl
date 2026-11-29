@@ -3,7 +3,7 @@
 #
 # julia --startup-file=no scripts/qualify_julia_consumer.jl registered RECEIPT.toml
 # julia --startup-file=no scripts/qualify_julia_consumer.jl nwaucore RECEIPT.toml URL SHA TREE
-# LIBNWAU_C_ABI_PATH=/path/to/library NWAU_NATIVE_SOURCE_REV=SHA julia --startup-file=no \
+# LIBNWAU_C_ABI_PATH=/path/to/library NWAU_NATIVE_SOURCE_REV=SHA NWAU_NATIVE_SHA256=HASH julia --startup-file=no \
 #   scripts/qualify_julia_consumer.jl candidate RECEIPT.toml URL SHA SUBDIR_TREE
 #
 # Candidate mode first qualifies registered 0.1.0, then tests the candidate and
@@ -129,6 +129,7 @@ function prepare_fixtures(scratch)
     end
     ENV["PYTHONPATH"] = module_root
     ENV["PYTHONNOUSERSITE"] = "1"
+    ENV["PYTHONDONTWRITEBYTECODE"] = "1"
     # Distinct actual interpreter paths, including spaces, without shell shims.
     # --without-pip avoids network or package installation in either venv.
     function create_interpreter(name)

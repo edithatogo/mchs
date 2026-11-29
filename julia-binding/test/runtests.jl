@@ -85,6 +85,7 @@ end
         adapter = CliFileAdapter(python=python, cli_module="cli_boundary")
         result = withenv("PYTHONPATH" => fixture_dir,
                          "PYTHONNOUSERSITE" => "1",
+                         "PYTHONDONTWRITEBYTECODE" => "1",
                          "NWAU_EXPECTED_COMMAND" => "acute") do
             calculate("acute"; input_csv=input_csv, output_csv=output_csv, adapter=adapter)
         end
