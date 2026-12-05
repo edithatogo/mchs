@@ -24,6 +24,8 @@
   script and read-only CI workflow, including errors, paths with spaces,
   environment configuration, file output and exact temporary-environment
   restoration. Hosted execution and receipt review remain pending.
+- [ ] Add differential installed-package cases for the assessment's API matrix,
+  including errors, paths with spaces, environment configuration and file output.
 - [ ] Decide and test a compatibility adapter or explicit versioned breaking
   change. Do not overwrite registered `0.1.0` semantics.
 - [ ] Build the exact native library and run Julia `Pkg.test()` on Linux and
