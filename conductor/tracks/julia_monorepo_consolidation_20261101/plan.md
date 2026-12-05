@@ -20,6 +20,10 @@
 
 - [~] Direct C-ABI loader, calculation and batch source exists in `src/c_abi.jl`;
   verify rather than reimplement it. Source presence is not native acceptance.
+- [~] Implemented the [installed-consumer qualification](native-acceptance.md)
+  script and read-only CI workflow, including errors, paths with spaces,
+  environment configuration, file output and exact temporary-environment
+  restoration. Hosted execution and receipt review remain pending.
 - [ ] Add differential installed-package cases for the assessment's API matrix,
   including errors, paths with spaces, environment configuration and file output.
 - [ ] Decide and test a compatibility adapter or explicit versioned breaking

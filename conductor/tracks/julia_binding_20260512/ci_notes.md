@@ -1,5 +1,11 @@
 # Julia Binding CI Notes
 
+These notes describe the original scaffold phase. The successor
+[installed-consumer qualification](../julia_monorepo_consolidation_20261101/native-acceptance.md)
+adds a bounded read-only workflow around the existing Rust C ABI and synthetic
+tests. It does not establish production consumer migration or change protected
+branch requirements; review its current-head receipts before making those claims.
+
 The Julia binding track deliberately avoids adding a required GitHub Actions
 Julia matrix in this phase.
 
