@@ -4,9 +4,10 @@
 
 This directory is the MCHS development candidate. The General registry still
 points to the [standalone package](https://github.com/edithatogo/NationalWeightedActivityUnitWrapper.jl).
-Both manifests currently declare version `0.1.0`, but their APIs differ. Treat
-this checkout as an unreleased migration candidate, not a replacement for the
-registered `0.1.0` tree. See the
+The unreleased MCHS candidate declares version `0.2.0` under the registered
+package's existing UUID. This is an explicit breaking pre-1.0 version transition,
+not an overwrite of the registered `0.1.0` tree. Existing consumers can keep
+their exact old pin. See the
 [source and compatibility assessment](../conductor/tracks/julia_monorepo_consolidation_20261101/consolidation-20261129.md)
 before changing an installation, registry entry or release.
 
@@ -64,7 +65,11 @@ failure diagnostics directly.
 - The archived calculator data under `archive/sas/<YEAR>/`
 
 The wrapper defaults to `python3` and `nwau_py.cli.main`, but both can be
-overridden through environment variables:
+overridden through environment variables. In the 0.2.0 candidate, defaults
+are resolved each time a new `CliFileAdapter()` is constructed, including
+after precompilation. Explicit adapter arguments take precedence; an existing
+adapter retains its own settings.
+
 
 ```julia
 ENV["NWAU_PYTHON"] = "/path/to/python"
@@ -124,3 +129,15 @@ This package is intentionally wrapper-only.
 The local Julia payload previously used the short package/module name
 `NWAUJulia`. That name is retained only in historical track evidence. The active
 package and module name is `NationalWeightedActivityUnitWrapper`.
+
+## Migrating from registered 0.1.0
+
+Keep the old Project and Manifest until the new contract is qualified for your
+application. In the unreleased 0.2.0 candidate, pass interpreter/module overrides
+through an explicit `CliFileAdapter` and read `result.output_csv` instead of
+assuming that `calculate` returns a path string. Only the documented calculator
+commands are accepted; unknown commands are rejected. Failed child processes
+raise an error by default, or return diagnostics with `check=false`. Julia 1.10
+remains supported by the old registered release, not this candidate. Do not
+change General or migrate a production dependency on the strength of synthetic
+qualification alone. See [the versioned migration and consumer inventory](../conductor/tracks/julia_monorepo_consolidation_20261101/versioned-migration.md).

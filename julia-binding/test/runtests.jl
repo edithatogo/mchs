@@ -27,6 +27,26 @@ using NationalWeightedActivityUnitWrapper
     ]
 end
 
+@testset "CLI defaults resolve at adapter construction" begin
+    withenv("NWAU_PYTHON" => "first interpreter", "NWAU_MODULE" => "first.module") do
+        first = CliFileAdapter()
+        @test (first.python, first.cli_module) == ("first interpreter", "first.module")
+        withenv("NWAU_PYTHON" => "second interpreter", "NWAU_MODULE" => "second.module") do
+            second = CliFileAdapter()
+            @test (second.python, second.cli_module) == ("second interpreter", "second.module")
+            @test (first.python, first.cli_module) == ("first interpreter", "first.module")
+            explicit = CliFileAdapter(python="explicit", cli_module="explicit.module")
+            @test (explicit.python, explicit.cli_module) == ("explicit", "explicit.module")
+            @test CliFileAdapter(python="explicit").cli_module == "second.module"
+            @test CliFileAdapter(cli_module="explicit.module").python == "second interpreter"
+        end
+    end
+    withenv("NWAU_PYTHON" => nothing, "NWAU_MODULE" => nothing) do
+        fallback = CliFileAdapter()
+        @test (fallback.python, fallback.cli_module) == ("python3", "nwau_py.cli.main")
+    end
+end
+
 @testset "contract command assembly" begin
     adapter = CliFileAdapter(python = "python", cli_module = "nwau_py.cli.main")
     @test NationalWeightedActivityUnitWrapper._build_contract_argv(adapter) == [

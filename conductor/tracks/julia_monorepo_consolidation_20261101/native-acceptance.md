@@ -48,8 +48,10 @@ checkout, and copies the native artifact outside the source tree before tests.
 - Strict precompilation, installed `Pkg.test()`, and fresh-process API checks.
 - CLI command forwarding, paths with spaces, file output, return types and
   nonzero/error behavior through a synthetic child process.
-- Whether environment overrides take effect after precompilation. The existing
-  source caches defaults in constants; a false result remains a recorded gap.
+- Whether environment overrides take effect after precompilation. At #426's
+  original head all three routes recorded false. The 0.2.0 candidate must
+  assert true and execute the actual child command using its runtime defaults;
+  old registered/direct-Git routes remain unchanged observations.
 - For the candidate, a native artifact SHA-256 and matching build/source
   revision, plus the existing five-stream scalar/batch native tests.
 - Registered baseline installation, candidate upgrade, and restoration of the
@@ -74,3 +76,13 @@ native build was killed with SIGKILL while compiling dependency `syn` and exited
 calculation implementation or dependency lock was altered to bypass the failures.
 The hosted workflow is the remaining execution gate. Its artifacts must be read
 at the actual candidate head before the plan can be marked complete.
+
+## Hosted baseline and versioned follow-up
+
+[Run 46256160664](https://github.com/edithatogo/mchs/actions/runs/46256160664)
+passed Linux 1.11.9 and macOS 1.13.4 on exact head
+`1b085a93528a1d8e4e0d6708ee95664e3d9436b8`. Both inspected bundles record
+the installed identities, five scalar stream test sets, batch tests and exact
+rollback. Both expose the runtime environment gap. These are historical
+receipts for the 0.1.0 development candidate, not evidence for the new 0.2.0
+candidate. See [versioned migration](versioned-migration.md).

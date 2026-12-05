@@ -40,8 +40,8 @@ export CliFileAdapter,
     calculate_subacute_c_abi,
     calculate_batch_c_abi
 
-const DEFAULT_PYTHON = get(ENV, "NWAU_PYTHON", "python3")
-const DEFAULT_MODULE = get(ENV, "NWAU_MODULE", "nwau_py.cli.main")
+const DEFAULT_PYTHON = "python3"
+const DEFAULT_MODULE = "nwau_py.cli.main"
 const SUPPORTED_FILE_COMMANDS = Set(["acute", "ed", "non-admitted"])
 
 include("c_abi.jl")
@@ -55,7 +55,11 @@ struct CliFileAdapter
     cli_module::String
 end
 
-CliFileAdapter(; python::AbstractString=DEFAULT_PYTHON, cli_module::AbstractString=DEFAULT_MODULE) =
+# Read the process environment at construction, not during package precompilation.
+CliFileAdapter(;
+    python::AbstractString=get(ENV, "NWAU_PYTHON", DEFAULT_PYTHON),
+    cli_module::AbstractString=get(ENV, "NWAU_MODULE", DEFAULT_MODULE),
+) =
     CliFileAdapter(String(python), String(cli_module))
 
 struct ServiceAdapter
