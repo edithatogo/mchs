@@ -31,6 +31,10 @@
   UUID, documented 0.1.0 migration, strict runtime ENV regression tests.
   [Decision and evidence](versioned-migration.md). New-head execution and
   real-consumer disposition remain open. Do not overwrite registered 0.1.0.
+  - [ ] Add differential installed-package cases for the assessment's API matrix,
+  including errors, paths with spaces, environment configuration and file output.
+- [ ] Decide and test a compatibility adapter or explicit versioned breaking
+  change. Do not overwrite registered `0.1.0` semantics.
 - [ ] Build the exact native library and run Julia `Pkg.test()` on Linux and
   macOS, with supported Julia versions and native-library provenance recorded.
 - [ ] Retain Python/Rust numerical fixtures, pointer lifetime and ABI checks;
