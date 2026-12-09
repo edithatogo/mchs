@@ -89,3 +89,21 @@ the installed identities, five scalar stream test sets, batch tests and exact
 rollback. Both expose the runtime environment gap. These are historical
 receipts for the 0.1.0 development candidate, not evidence for the new 0.2.0
 candidate. See [versioned migration](versioned-migration.md).
+
+
+## 10 December — native ED batch metamorphic qualification
+
+The test-only increment is stacked on the exact #431 source
+`cf497a60bc8ea7a5c87723679456edb2cb6c22d7`, not the legacy standalone
+wrapper. Reuse the existing fixed synthetic eligible ED rows and the native
+scalar and batch ABI. The package tests assert matched column permutation,
+partition/reassembly, duplicate-row preservation, scalar/batch parity with
+successful scalar error status, and nonmutation of input columns. The
+original independently expected weights remain checked. These relations
+apply to independent eligible rows with unchanged reference data; they do
+not claim invariance for coupled cohort models or validate new pricing
+formulae. No native source, dependency, package, workflow, registry or
+release change. Execute the existing installed-consumer matrix on the exact
+candidate; local Julia/native runtime is unavailable. Preserve the parent
+stack and all prior source, migration and native-delivery holds. Central
+assurance reference: [repository-standards #19](https://github.com/edithatogo/repository-standards/issues/19).

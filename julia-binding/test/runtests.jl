@@ -264,10 +264,55 @@ end
         compensable_status = [2, 2],
         dva_status = [2, 2],
     )
+    original_ed_table = deepcopy(ed_table)
     ed_nwau = calculate_batch_c_abi(:ed, ed_table)
     @test length(ed_nwau) == 2
     @test isapprox(ed_nwau[1], 0.2837; atol=1e-4)
     @test isapprox(ed_nwau[2], 0.1542; atol=1e-4)
+
+    @testset "ED batch metamorphic relations" begin
+        # These are independent, eligible synthetic rows with fixed reference
+        # weights. Reorder every column together, not the reference alone.
+        take_rows(indices) = (
+            code = ed_table.code[indices],
+            price_weight = ed_table.price_weight[indices],
+            classification_option = ed_table.classification_option[indices],
+            eligibility_option = ed_table.eligibility_option[indices],
+            compensable_status = ed_table.compensable_status[indices],
+            dva_status = ed_table.dva_status[indices],
+        )
+        permutation = [2, 1]
+        @test calculate_batch_c_abi(:ed, take_rows(permutation)) ≈ ed_nwau[permutation]
+        first_batch = calculate_batch_c_abi(:ed, take_rows([1]))
+        second_batch = calculate_batch_c_abi(:ed, take_rows([2]))
+        @test vcat(first_batch, second_batch) ≈ ed_nwau
+        repeated = [2, 1, 2]
+        duplicate_batch = calculate_batch_c_abi(:ed, take_rows(repeated))
+        @test length(duplicate_batch) == 3
+        @test duplicate_batch ≈ ed_nwau[repeated]
+        for i in eachindex(ed_nwau)
+            code = ed_table.code[i]
+            input = NwauAbiEdInput(
+                NwauAbiStringView(code),
+                UInt32(ed_table.classification_option[i]),
+                UInt32(ed_table.eligibility_option[i]),
+                UInt32(ed_table.compensable_status[i]),
+                UInt32(ed_table.dva_status[i]),
+                UInt32(0),
+                0.0,
+                0.0,
+                0.0,
+            )
+            ref = NwauAbiEdReferenceRow(
+                NwauAbiStringView(code),
+                ed_table.price_weight[i],
+            )
+            scalar = GC.@preserve code calculate_ed_c_abi(input, ref)
+            @test scalar.error_code == 0
+            @test isapprox(scalar.nwau, ed_nwau[i]; atol=1e-12, rtol=1e-12)
+        end
+        @test ed_table == original_ed_table
+    end
 
     # Acute batch table
     acute_table = (
