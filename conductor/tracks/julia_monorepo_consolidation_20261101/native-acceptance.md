@@ -89,3 +89,13 @@ the installed identities, five scalar stream test sets, batch tests and exact
 rollback. Both expose the runtime environment gap. These are historical
 receipts for the 0.1.0 development candidate, not evidence for the new 0.2.0
 candidate. See [versioned migration](versioned-migration.md).
+
+## 10 December receiving-base reconciliation
+
+The Windows-capable candidate retains its historical native evidence, but
+this merge with current master requires fresh exact-head execution. Preserve
+master's newer Python lock (including filelock 4.3.0), registry-history
+rehearsal and all migration criteria. The separate serde_json security update
+is tracked in [#436](https://github.com/edithatogo/mchs/pull/436); dependency
+and release acceptance remain open. Do not treat a successful native-only
+check as full acceptance while the security gate fails.
