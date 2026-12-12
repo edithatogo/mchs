@@ -37,6 +37,9 @@
   change. Do not overwrite registered `0.1.0` semantics.
 - [ ] Build the exact native library and run Julia `Pkg.test()` on Linux and
   macOS, with supported Julia versions and native-library provenance recorded.
+- [~] Extend the existing qualification workflow to Windows and stage a digest-verified
+  binary outside the checkout; [native delivery qualification](native-delivery-qualification.md).
+  New receiving-head execution and licence/notice/dependency assurance remain open.
 - [ ] Retain Python/Rust numerical fixtures, pointer lifetime and ABI checks;
   separately qualify Arrow before describing it as an available transport.
 - [ ] Reconcile the existing advanced core capabilities with installed adapter

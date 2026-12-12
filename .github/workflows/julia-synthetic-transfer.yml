@@ -1,0 +1,87 @@
+name: Julia synthetic native transfer rehearsal
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/julia-synthetic-transfer.yml'
+      - 'scripts/rehearse_julia_native_transfer.py'
+      - 'tests/test_julia_native_transfer.py'
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/julia-synthetic-transfer.yml'
+      - 'scripts/rehearse_julia_native_transfer.py'
+      - 'tests/test_julia_native_transfer.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: julia-synthetic-transfer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  producer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      archive_sha256: ${{ steps.stage.outputs.archive_sha256 }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+        with:
+          python-version: '3.15.1'
+      - name: Produce only synthetic fixture
+        id: stage
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision=$(git rev-parse HEAD)
+          tree=$(git rev-parse HEAD:julia-binding)
+          digest=$(python scripts/rehearse_julia_native_transfer.py produce "$RUNNER_TEMP/synthetic-transfer.zip" "$revision" "$tree")
+          printf 'archive_sha256=%s\n' "$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: synthetic-transfer-fixture
+          path: ${{ runner.temp }}/synthetic-transfer.zip
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  consumer:
+    needs: producer
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+        with:
+          python-version: '3.15.1'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: synthetic-transfer-fixture
+          path: ${{ runner.temp }}/synthetic-consumer
+      - name: Independently verify transport and provenance
+        shell: bash
+        env:
+          EXPECTED_DIGEST: ${{ needs.producer.outputs.archive_sha256 }}
+        run: |
+          set -euo pipefail
+          revision=$(git rev-parse HEAD)
+          tree=$(git rev-parse HEAD:julia-binding)
+          python scripts/rehearse_julia_native_transfer.py verify \
+            "$RUNNER_TEMP/synthetic-consumer/synthetic-transfer.zip" \
+            "$revision" "$tree" --digest "$EXPECTED_DIGEST" | tee "$RUNNER_TEMP/synthetic-transfer-receipt.json"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: synthetic-transfer-receipt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/synthetic-transfer-receipt.json
+          if-no-files-found: error
+          retention-days: 7
