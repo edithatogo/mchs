@@ -90,6 +90,27 @@ rollback. Both expose the runtime environment gap. These are historical
 receipts for the 0.1.0 development candidate, not evidence for the new 0.2.0
 candidate. See [versioned migration](versioned-migration.md).
 
+## 10 December receiving-base reconciliation
+
+The Windows-capable candidate retains its historical native evidence, but
+this merge with current master requires fresh exact-head execution. Preserve
+master's newer Python lock (including filelock 4.3.0), registry-history
+rehearsal and all migration criteria. The separate serde_json security update
+is tracked in [#436](https://github.com/edithatogo/mchs/pull/436); dependency
+and release acceptance remain open. Do not treat a successful native-only
+check as full acceptance while the security gate fails.
+
+## 12 December bootstrap and diagnostics reconciliation
+
+The three-platform qualification and ordinary PR CI completed successfully at
+`cf497a60bc8ea7a5c87723679456edb2cb6c22d7`. The earlier partial-result comment
+on #431 is superseded by the [complete historical evidence](core-diagnostics.md).
+The receiving base now contains the merged #436 dependency update and #429
+registry-history rehearsal. The #431 reconciliation preserves both, along
+with #418's bounded calculation properties, and requires fresh hosted checks
+for its updated head. Earlier green results do not qualify the new merge or
+complete native distribution, registry relocation or consumer migration.
+
 
 ## 10 December — native ED batch metamorphic qualification
 

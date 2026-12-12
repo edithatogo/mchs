@@ -9,4 +9,5 @@
 - [Versioned migration](./versioned-migration.md)
 - [Native delivery qualification](./native-delivery-qualification.md)
 - [Synthetic independent-runner transfer rehearsal](./synthetic-transfer-rehearsal.md)
+- [Registered history and registry-route rehearsal](./history-rehearsal.md)
 - [Rust bootstrap and diagnostics adapter](./core-diagnostics.md)

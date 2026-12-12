@@ -4,13 +4,13 @@
   "status": "in_progress",
   "track_class": "binding",
   "priority": "high",
-  "current_state": "source_present_package_qualification_pending",
+  "current_state": "bootstrap_diagnostics_historically_qualified_receiving_checks_pending",
   "primary_contract": "julia-binding/Project.toml",
   "dependencies": [
     "rust_core_continuation_20260524"
   ],
   "created_at": "2026-11-01T12:55:00Z",
-  "updated_at": "2026-11-29T00:00:00Z",
+  "updated_at": "2026-12-12T00:00:00Z",
   "description": "Consolidate Julia development around the MCHS Rust core, qualify existing consumers and native delivery, and prefer General repository/subdirectory support while preserving old package identities until migration acceptance.",
   "completion_evidence_required": [
     "Installed-consumer API and version migration verified against registered 0.1.0",
