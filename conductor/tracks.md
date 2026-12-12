@@ -728,9 +728,9 @@ Historical gate: Gate: implement the first Rust-backed acute 2025 canary.
 
 ---
 
-- [ ] **Track: Julia Monorepo Consolidation & Direct C-ABI Binding**
+- [~] **Track: Julia Monorepo Consolidation & Direct C-ABI Binding**
 *Link: [./tracks/julia_monorepo_consolidation_20261101/](./tracks/julia_monorepo_consolidation_20261101/)*
-*Gate: Consolidate Julia package into canonical monorepo tree, implement direct ccall into libnwau_c_abi, and automate General Registry sync.*
+*Gate: Consolidate development around nwau-core; qualify existing C ABI and installed Julia consumers, prefer native General subdirectory delivery, and preserve package identities and rollback until migration acceptance.*
 
 ---
 
