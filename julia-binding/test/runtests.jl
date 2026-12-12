@@ -27,6 +27,26 @@ using NationalWeightedActivityUnitWrapper
     ]
 end
 
+@testset "CLI defaults resolve at adapter construction" begin
+    withenv("NWAU_PYTHON" => "first interpreter", "NWAU_MODULE" => "first.module") do
+        first = CliFileAdapter()
+        @test (first.python, first.cli_module) == ("first interpreter", "first.module")
+        withenv("NWAU_PYTHON" => "second interpreter", "NWAU_MODULE" => "second.module") do
+            second = CliFileAdapter()
+            @test (second.python, second.cli_module) == ("second interpreter", "second.module")
+            @test (first.python, first.cli_module) == ("first interpreter", "first.module")
+            explicit = CliFileAdapter(python="explicit", cli_module="explicit.module")
+            @test (explicit.python, explicit.cli_module) == ("explicit", "explicit.module")
+            @test CliFileAdapter(python="explicit").cli_module == "second.module"
+            @test CliFileAdapter(cli_module="explicit.module").python == "second interpreter"
+        end
+    end
+    withenv("NWAU_PYTHON" => nothing, "NWAU_MODULE" => nothing) do
+        fallback = CliFileAdapter()
+        @test (fallback.python, fallback.cli_module) == ("python3", "nwau_py.cli.main")
+    end
+end
+
 @testset "contract command assembly" begin
     adapter = CliFileAdapter(python = "python", cli_module = "nwau_py.cli.main")
     @test NationalWeightedActivityUnitWrapper._build_contract_argv(adapter) == [
@@ -55,42 +75,29 @@ end
 end
 
 @testset "cli result captures success and diagnostics" begin
-    script = tempname()
-    input_csv = tempname() * ".csv"
-    output_csv = tempname() * ".csv"
-    write(input_csv, "case_id,value\n1,2\n")
-    write(
-        script,
-        """
-        #!/usr/bin/env sh
-        set -eu
-        test "\$1" = "-m"
-        test "\$2" = "nwau_py.cli.main"
-        test "\$3" = "acute"
-        test "\$5" = "--output"
-        cp "\$4" "\$6"
-        echo delegated
-        echo diagnostic >&2
-        """,
-    )
-    chmod(script, 0o755)
-
-    adapter = CliFileAdapter(python = script, cli_module = "nwau_py.cli.main")
-    result = calculate(
-        "acute";
-        input_csv = input_csv,
-        output_csv = output_csv,
-        adapter = adapter,
-    )
-
-    @test result isa CalculationResult
-    @test result.success
-    @test result.exit_code == 0
-    @test result.output_csv == output_csv
-    @test isfile(output_csv)
-    @test read(output_csv, String) == read(input_csv, String)
-    @test occursin("delegated", result.stdout)
-    @test occursin("diagnostic", result.stderr)
+    python = get(ENV, "NWAU_TEST_PYTHON", something(Sys.which("python3"), Sys.which("python"), ""))
+    isempty(python) && error("Python interpreter required for synthetic CLI fixture")
+    fixture_dir = joinpath(@__DIR__, "fixtures")
+    mktempdir(; prefix="cli fixture ") do scratch
+        input_csv = joinpath(scratch, "input with spaces.csv")
+        output_csv = joinpath(scratch, "output with spaces.csv")
+        write(input_csv, "case_id,value\n1,2\n")
+        adapter = CliFileAdapter(python=python, cli_module="cli_boundary")
+        result = withenv("PYTHONPATH" => fixture_dir,
+                         "PYTHONNOUSERSITE" => "1",
+                         "PYTHONDONTWRITEBYTECODE" => "1",
+                         "NWAU_EXPECTED_COMMAND" => "acute") do
+            calculate("acute"; input_csv=input_csv, output_csv=output_csv, adapter=adapter)
+        end
+        @test result isa CalculationResult
+        @test result.success
+        @test result.exit_code == 0
+        @test result.output_csv == output_csv
+        @test isfile(output_csv)
+        @test read(output_csv, String) == read(input_csv, String)
+        @test occursin("synthetic success", result.stdout)
+        @test occursin("synthetic diagnostic", result.stderr)
+    end
 end
 
 @testset "service request guard" begin

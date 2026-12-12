@@ -1,0 +1,144 @@
+name: Julia installed consumer qualification
+
+on:
+  pull_request:
+    paths:
+      - 'julia-binding/**'
+      - 'rust/**'
+      - 'scripts/qualify_julia_consumer.jl'
+      - '.github/workflows/julia-consumer-qualification.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'julia-binding/**'
+      - 'rust/**'
+      - 'scripts/qualify_julia_consumer.jl'
+      - '.github/workflows/julia-consumer-qualification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: julia-consumer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installed-consumer:
+    name: Installed Julia (${{ matrix.os }}, ${{ matrix.julia }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            julia: '1.11.9'
+          - os: macos-latest
+            julia: '1.13.4'
+          - os: windows-latest
+            julia: '1.13.4'
+    env:
+      JULIA_NUM_PRECOMPILE_TASKS: '1'
+      JULIA_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Record the requested qualification inputs
+        shell: bash
+        run: |
+          mkdir -p qualification-evidence
+          git rev-parse HEAD > qualification-evidence/source-revision.txt
+          printf 'Rust %s\nJulia %s\n' '1.100.1' '${{ matrix.julia }}' > qualification-evidence/requested-toolchains.txt
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
+        with:
+          toolchain: '1.100.1'
+
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+        with:
+          python-version: '3.15.1'
+
+      - uses: julia-actions/setup-julia@4c0cb0fce8556fdb04a90347310e5db8b1f98fb9 # v2
+        with:
+          version: ${{ matrix.julia }}
+
+      - name: Build the shared Rust C ABI
+        shell: pwsh
+        run: |
+          rustc -Vv > qualification-evidence/rustc.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo -V > qualification-evidence/cargo.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          julia --version > qualification-evidence/julia.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build --locked --manifest-path rust/Cargo.toml -p nwau-c-abi --release 2>&1 | Tee-Object -FilePath qualification-evidence/native-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Stage an isolated native binary and qualify installed contracts
+        shell: pwsh
+        run: |
+          $separator = [IO.Path]::PathSeparator
+          $env:JULIA_DEPOT_PATH = (Join-Path $env:RUNNER_TEMP 'julia-bootstrap') + $separator
+          $env:NWAU_TEST_PYTHON = (Get-Command python -ErrorAction Stop).Source
+          $script = Join-Path $env:GITHUB_WORKSPACE 'scripts/qualify_julia_consumer.jl'
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'qualification-evidence'
+          $env:NWAU_NATIVE_SOURCE_REV = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $packageTree = (git rev-parse HEAD:julia-binding).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $libraryName = switch ($env:RUNNER_OS) {
+            'macOS' { 'libnwau_c_abi.dylib' }
+            'Windows' { 'nwau_c_abi.dll' }
+            'Linux' { 'libnwau_c_abi.so' }
+            default { throw "Unsupported runner OS" }
+          }
+          $builtLibrary = Join-Path $env:GITHUB_WORKSPACE "rust/target/release/$libraryName"
+          $stage = Join-Path $env:RUNNER_TEMP 'native bundle staging'
+          New-Item -ItemType Directory -Path $stage -ErrorAction Stop | Out-Null
+          $env:NWAU_NATIVE_SHA256 = (Get-FileHash -LiteralPath $builtLibrary -Algorithm SHA256).Hash.ToLowerInvariant()
+          $stagedLibrary = Join-Path $stage $libraryName
+          Copy-Item -LiteralPath $builtLibrary -Destination $stagedLibrary -ErrorAction Stop
+          $copiedHash = (Get-FileHash -LiteralPath $stagedLibrary -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($copiedHash -ne $env:NWAU_NATIVE_SHA256) { throw "Staged binary digest mismatch" }
+          $manifestPath = Join-Path $stage 'native-staging.json'
+          @{
+            source_revision = $env:NWAU_NATIVE_SOURCE_REV
+            package_tree = $packageTree
+            julia_candidate_version = '0.2.0'
+            runner_os = $env:RUNNER_OS
+            runner_arch = $env:RUNNER_ARCH
+            file_name = $libraryName
+            sha256 = $copiedHash
+            release_accepted = $false
+          } | ConvertTo-Json | Set-Content -Encoding utf8 $manifestPath
+          $archive = Join-Path $env:RUNNER_TEMP 'native-qualification-only.zip'
+          Compress-Archive -LiteralPath @($stagedLibrary, $manifestPath) -DestinationPath $archive -ErrorAction Stop
+          $unpacked = Join-Path $env:RUNNER_TEMP 'native bundle unpacked'
+          Expand-Archive -LiteralPath $archive -DestinationPath $unpacked -ErrorAction Stop
+          $env:LIBNWAU_C_ABI_PATH = Join-Path $unpacked $libraryName
+          $unpackedHash = (Get-FileHash -LiteralPath $env:LIBNWAU_C_ABI_PATH -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($unpackedHash -ne $env:NWAU_NATIVE_SHA256) { throw "Unpacked binary digest mismatch" }
+          $unpackedManifest = Get-Content -Raw -LiteralPath (Join-Path $unpacked 'native-staging.json') | ConvertFrom-Json
+          if ($unpackedManifest.source_revision -ne $env:NWAU_NATIVE_SOURCE_REV -or
+              $unpackedManifest.package_tree -ne $packageTree -or
+              $unpackedManifest.sha256 -ne $unpackedHash) { throw "Unpacked provenance mismatch" }
+          $unpackedManifest | Add-Member -NotePropertyName archive_sha256 -NotePropertyValue ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant())
+          $unpackedManifest | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $evidence 'native-staging.json')
+          Set-Location $env:RUNNER_TEMP
+          julia --startup-file=no $script nwaucore (Join-Path $evidence 'nwaucore.toml') https://github.com/edithatogo/NwauCore.jl.git 22f115c2dfed7b51cf9bf4c0aaaa86a92cc0a358 7847417cedd1fc70fad24ffd906f9c882401cb22 2>&1 | Tee-Object -FilePath (Join-Path $evidence 'nwaucore.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          julia --startup-file=no $script candidate (Join-Path $evidence 'candidate.toml') $env:GITHUB_WORKSPACE $env:NWAU_NATIVE_SOURCE_REV $packageTree 2>&1 | Tee-Object -FilePath (Join-Path $evidence 'candidate.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preserve qualification evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: julia-consumer-${{ matrix.os }}-${{ matrix.julia }}
+          path: qualification-evidence/
+          if-no-files-found: warn
