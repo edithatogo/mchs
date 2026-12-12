@@ -543,6 +543,7 @@ end
 # ============================================================================
 
 function verify_128bit_invariants_c_abi(count::Int=1000; libpath::String=_find_libnwau_c_abi())
+    count > 0 || throw(ArgumentError("invariant fixture count must be positive"))
     fn = _get_fn_ptr(:nwau_abi_verify_128bit_invariants, libpath)
     chk_ref = Ref{UInt64}(0)
     status = ccall(fn, UInt32, (Csize_t, Ptr{UInt64}), count, chk_ref)
@@ -555,9 +556,47 @@ end
 function get_acceleration_backend_c_abi(; libpath::String=_find_libnwau_c_abi())
     fn = _get_fn_ptr(:nwau_abi_get_acceleration_backend, libpath)
     buf = zeros(UInt8, 128)
-    status = ccall(fn, UInt32, (Ptr{Cchar}, Csize_t), pointer(buf), length(buf))
+    status = GC.@preserve buf ccall(fn, UInt32, (Ptr{Cchar}, Csize_t), pointer(buf), length(buf))
     if status != 0
         error("Failed to query acceleration backend with status: $status")
     end
-    return GC.@preserve buf unsafe_string(pointer(buf))
+    terminator = findfirst(iszero, buf)
+    (terminator === nothing || terminator == 1) && error("Invalid native backend name")
+    name = String(buf[1:(terminator - 1)])
+    isvalid(name) || error("Invalid UTF-8 native backend name")
+    return name
+end
+
+"""
+    bootstrap_cohort_c_abi(values; iterations=1000, libpath=...)
+
+Delegate cohort-mean bootstrap resampling to the existing Rust C ABI.
+The input is copied into a contiguous Float64 vector for the duration of the
+call. The core controls sampling and percentile semantics. This floating-point
+boundary does not establish exact-decimal or GPU execution parity.
+"""
+function bootstrap_cohort_c_abi(
+    values::AbstractVector{<:Real};
+    iterations::Int=1000,
+    libpath::String=_find_libnwau_c_abi(),
+)
+    isempty(values) && throw(ArgumentError("bootstrap requires at least one value"))
+    iterations > 0 || throw(ArgumentError("iterations must be positive"))
+    inputs = Vector{Float64}(values)
+    all(isfinite, inputs) || throw(ArgumentError("bootstrap values must be finite Float64 values"))
+    stats = Vector{Float64}(undef, 5)
+    fn = _get_fn_ptr(:nwau_abi_bootstrap_cohort, libpath)
+    status = GC.@preserve inputs stats begin
+        ccall(
+            fn, UInt32,
+            (Ptr{Cdouble}, Csize_t, Csize_t, Ptr{Cdouble}),
+            pointer(inputs), length(inputs), iterations, pointer(stats),
+        )
+    end
+    status == 0 || error("nwau_abi_bootstrap_cohort failed with status code $status")
+    all(isfinite, stats) || error("Rust bootstrap returned non-finite statistics")
+    return (
+        mean=stats[1], std_err=stats[2], ci_lower_2_5=stats[3],
+        median=stats[4], ci_upper_97_5=stats[5],
+    )
 end
