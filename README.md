@@ -1,5 +1,11 @@
 # NWAU Calculator
 
+> **Migration in progress:** maintained MCHS development is moving into
+> [Dapane](https://github.com/edithatogo/dapane/pull/141). See the
+> [migration handoff](docs/migration-to-dapane.md) for the plan, preserved public
+> interfaces and retirement gates. Existing releases remain available here
+> while the receiving implementation and public distribution are qualified.
+
 [![PR CI](https://github.com/edithatogo/mchs/actions/workflows/pr-ci.yml/badge.svg?branch=master)](https://github.com/edithatogo/mchs/actions/workflows/pr-ci.yml)
 [![Docs Site](https://github.com/edithatogo/mchs/actions/workflows/docs-site.yml/badge.svg?branch=master)](https://github.com/edithatogo/mchs/actions/workflows/docs-site.yml)
 [![PyPI](https://img.shields.io/pypi/v/nwau-py.svg)](https://pypi.org/project/nwau-py/)
