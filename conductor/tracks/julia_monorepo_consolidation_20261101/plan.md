@@ -10,8 +10,9 @@
   all ten focused maintenance/Julia documentation tests passed locally.
 - [x] Record MCHS/Rust core ownership, inventory standalone priorities and prefer
   native General subdirectory delivery over an unproven projection requirement.
-- [ ] Integrate the reversible [NwauCore maintenance notice](https://github.com/edithatogo/NwauCore.jl/pull/13);
-  preserve its UUID, history and any verified direct-Git consumers.
+- [x] Integrate the reversible [NwauCore maintenance notice](https://github.com/edithatogo/NwauCore.jl/pull/13);
+  merged as `011f7d390877f0bb85b79d9b06a02846d9ae3f2e` on 1 December 2026.
+  Its UUID, history and direct-Git consumer compatibility remain preserved.
 - [ ] Inventory actual installed consumers, lockfiles, supported platforms and
   callers of return values/keyword arguments; absence of access is an unknown.
   Indexed GitHub search found no downstream dependency pin; see [bounded inventory](versioned-migration.md).
@@ -31,24 +32,46 @@
   UUID, documented 0.1.0 migration, strict runtime ENV regression tests.
   [Decision and evidence](versioned-migration.md). New-head execution and
   real-consumer disposition remain open. Do not overwrite registered 0.1.0.
-  - [ ] Add differential installed-package cases for the assessment's API matrix,
-  including errors, paths with spaces, environment configuration and file output.
-- [ ] Decide and test a compatibility adapter or explicit versioned breaking
-  change. Do not overwrite registered `0.1.0` semantics.
-- [ ] Build the exact native library and run Julia `Pkg.test()` on Linux and
-  macOS, with supported Julia versions and native-library provenance recorded.
+- [x] Build the exact native library and run installed Julia `Pkg.test()` at
+  `cf497a60bc8ea7a5c87723679456edb2cb6c22d7` on Linux 1.11.9, macOS 1.13.4
+  and Windows 1.13.4. [Historical jobs and evidence](core-diagnostics.md).
+- [ ] Qualify #431's conflict-resolution head with fresh three-platform
+  installed-consumer results and ordinary PR CI; retain exact source, package
+  tree and native provenance in the workflow receipts.
 - [~] Extend the existing qualification workflow to Windows and stage a digest-verified
   binary outside the checkout; [native delivery qualification](native-delivery-qualification.md).
   New receiving-head execution and licence/notice/dependency assurance remain open.
 - [ ] Retain Python/Rust numerical fixtures, pointer lifetime and ABI checks;
   separately qualify Arrow before describing it as an available transport.
-- [ ] Reconcile the existing advanced core capabilities with installed adapter
+- [x] Expose the existing Rust bootstrap and diagnostic contracts through the
+  thin Julia adapter; historical three-platform tests pass 16/16 at `cf497a60`.
+  This establishes no GPU-execution, native-distribution or migration acceptance.
+- [~] Reconcile the existing advanced core capabilities with installed adapter
   coverage: acute 2026, community mental health, decimal transport, shared batch,
   bootstrap and backend diagnostics. Extend existing core/ABI contracts where
-  needed; retain their owning tracks and numerical acceptance gates.
+  needed; retain their owning tracks and numerical acceptance gates. Bootstrap
+  and diagnostics are implemented; acute 2026, community mental health, decimal
+  transport and genuinely accelerated batch remain held.
 - [ ] Map any consuming GUI actions to supported CLI invocations and compare
   outputs, failure behavior, side effects and recovery on identical fixtures.
 - [ ] Automated review and checkpoint after the actual acceptance gates pass.
+
+## PR #431 receiving actions (12 December 2026)
+
+- [x] Reconcile master's track index, native-acceptance notes and plan with the
+  bootstrap/diagnostics child; retain registered-history and synthetic-transfer
+  evidence and remove duplicate API-matrix/version-decision actions.
+- [x] Reconcile the partial-result PR comment with all three successful installed
+  jobs and successful ordinary CI at the original head. The original Codex
+  review completed without findings; no unresolved inline threads were present.
+- [x] Independently review the merged bootstrap/diagnostic adapter against the
+  native C ABI, buffer lifetime, string bounds and retained tests; no actionable
+  regressions found. Hosted runtime execution remains a separate check.
+- [x] Run local Ruff lint/format and the 20 focused Julia/track tests; retain
+  the full-suite collection limitation in [the validation record](core-diagnostics.md).
+- [ ] Record the updated head's hosted results on #431.
+- [ ] Merge #431 through squash auto-merge when GitHub's required checks and
+  merge conditions pass. The PR records the live auto-merge and check state.
 
 ## Phase 3: One development source, preserved registry delivery
 

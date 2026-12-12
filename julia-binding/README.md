@@ -115,6 +115,22 @@ Arrow is the target interchange format for larger cross-language batches after
 the shared CLI/file contract supports it. The current executable prototype is
 CSV-only because that is the active shared CLI contract.
 
+## Experimental Rust bootstrap and diagnostics
+
+With a qualified native library, the unreleased candidate exposes
+`bootstrap_cohort_c_abi(values; iterations=1000)` for the existing Rust
+cohort-mean bootstrap, returning the five ABI statistics as a named tuple.
+The adapter copies the input into a contiguous Float64 vector and rejects
+empty/non-finite input or nonpositive iteration counts. It does not implement
+resampling or percentile calculation in Julia.
+
+`verify_128bit_invariants_c_abi()` checks the core's standard synthetic
+invariant checksum. `get_acceleration_backend_c_abi()` reports the backend
+selected by the native diagnostic call, not proof of GPU execution by a
+different calculation. Bootstrap remains floating point; exact-decimal
+transport, accelerated batch coverage and device-specific qualification
+are separate gates. No release or real-consumer migration is implied.
+
 ## Boundary
 
 This package is intentionally wrapper-only.
