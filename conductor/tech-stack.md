@@ -255,7 +255,7 @@ The public documentation site should be implemented with Astro and Starlight.
 Current manifest declarations and roadmap assumptions:
 
 - [docs-site/package.json](../docs-site/package.json) currently declares
-  `@astrojs/starlight` `0.42.8`, `astro` `7.4.4`,
+  `@astrojs/starlight` `0.42.8`, `astro` `7.4.12`,
   `starlight-links-validator` `0.27.0` and `starlight-versions` `0.10.1`.
   These are inspected pins, not a claim of latest upstream versions or a
   successfully built combination. Advance them through reviewed dependency
